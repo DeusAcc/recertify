@@ -1,0 +1,25 @@
+{
+  "name": "recertify",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Recertify - quarterly user access reviews for Jira projects and Confluence spaces (Atlassian Forge)",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build-ui.cjs",
+    "test": "vitest run",
+    "lint": "forge lint",
+    "lint:offline": "node scripts/lint-offline.cjs"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@forge/api": "^8.5.0",
+    "@forge/bridge": "^7.3.0",
+    "@forge/kvs": "^2.1.2",
+    "@forge/resolver": "^2.0.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "vitest": "^3.2.7",
+    "yaml": "^2.9.1"
+  }
+}

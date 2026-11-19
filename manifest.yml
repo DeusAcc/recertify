@@ -1,0 +1,127 @@
+modules:
+  jira:globalPage:
+    - key: recertify-page
+      resource: ui
+      resolver:
+        function: resolver
+      title: Recertify
+      layout: basic
+  scheduledTrigger:
+    - key: recertify-sweep
+      function: sweep
+      interval: hour
+  rovo:agent:
+    - key: recertify-access-reviewer
+      name: Access Reviewer
+      description: Answers "who has access to this project or space, and why?", proposes the reviewer from the owning team in Teamwork Graph, reports the status of access reviews, and revokes access for the assigned reviewer after confirmation.
+      prompt: resource:agent-prompt;prompt.txt
+      conversationStarters:
+        - Who has access to PLAT and why?
+        - How is the current access review going?
+        - Who should review PAY?
+        - Revoke Max Taylor from PAY, no Payments work since June
+      actions:
+        - who-has-access
+        - campaign-status
+        - suggest-reviewer
+        - revoke-access
+  action:
+    - key: who-has-access
+      name: Who has access
+      function: action-who-has-access
+      actionVerb: GET
+      description: |
+        Lists who has access to a Jira project or Confluence space from the latest Recertify snapshot: access path, risk flags, last activity and the reviewer's decision.
+      inputs:
+        resource:
+          title: Project or space key
+          type: string
+          required: true
+          description: The Jira project key (e.g. PLAT) or Confluence space key (e.g. MD).
+    - key: campaign-status
+      name: Access review status
+      function: action-campaign-status
+      actionVerb: GET
+      description: |
+        Status of the latest Recertify access review campaigns: due date, progress, per resource the reviewer, pending decisions, certified and revoked access, and the evidence report link.
+    - key: suggest-reviewer
+      name: Suggest reviewer
+      function: action-suggest-reviewer
+      actionVerb: GET
+      description: |
+        Proposes who should review access to a Jira project or Confluence space: reads the teams linked to it in Teamwork Graph and ranks their members who have active access there (admins first), next to the current reviewer and why they were picked.
+      inputs:
+        resource:
+          title: Project or space key
+          type: string
+          required: true
+          description: The Jira project key (e.g. PAY) or Confluence space key (e.g. SECOPS).
+    - key: revoke-access
+      name: Revoke access
+      function: action-revoke-access
+      actionVerb: DELETE
+      description: |
+        Revokes one person's access to a Jira project or Confluence space in the open access review, as its reviewer, with a reason for the auditor. Call it only after the user confirmed person, resource and reason.
+      inputs:
+        resource:
+          title: Project or space key
+          type: string
+          required: true
+          description: The Jira project key (e.g. PAY) or Confluence space key.
+        person:
+          title: Person
+          type: string
+          required: true
+          description: Display name of the person whose access is revoked, as listed by "Who has access".
+        reason:
+          title: Reason
+          type: string
+          required: true
+          description: Why the access is revoked, in the reviewer's words (goes into the evidence report).
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: sweep
+      handler: index.sweep
+    - key: action-who-has-access
+      handler: index.actionWhoHasAccess
+    - key: action-campaign-status
+      handler: index.actionCampaignStatus
+    - key: action-suggest-reviewer
+      handler: index.actionSuggestReviewer
+    - key: action-revoke-access
+      handler: index.actionRevokeAccess
+resources:
+  - key: ui
+    path: resources/ui/build
+  - key: agent-prompt
+    path: resources/agent
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - manage:jira-project
+    - manage:jira-configuration
+    - storage:app
+    - read:space:confluence
+    - read:space.permission:confluence
+    - write:space.permission:confluence
+    - read:confluence-space.summary
+    - write:confluence-space
+    - search:confluence
+    - read:page:confluence
+    - write:page:confluence
+    - read:graph:user:atlassian
+    - read:graph:project:jira
+    - read:graph:space:confluence
+    - read:graph:team:atlassian
+app:
+  id: ari:cloud:ecosystem::app/060968a5-e908-4612-b4cc-cd6ea219a257
+  runtime:
+    name: nodejs22.x
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false

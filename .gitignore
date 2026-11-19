@@ -1,0 +1,10 @@
+node_modules/
+*.state.json
+storageState*.json
+.env
+resources/*/build/
+docs/foto/tmp/
+resources/ui/build-local/
+docs/video/recertify-demo.mp4
+docs/video/voce/
+scripts/video/__pycache__/
